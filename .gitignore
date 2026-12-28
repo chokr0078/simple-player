@@ -1,0 +1,4 @@
+target/
+/dist/
+/engine/libmpv-2.dll
+__pycache__/
