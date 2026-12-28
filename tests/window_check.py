@@ -1,6 +1,6 @@
-"""진짜 창을 띄워 화면을 읽어 검사한다.   python -X utf8 tests/window_check.py <빈 폴더> [부분 …]
+"""진짜 창을 띄워 그 창의 그림을 읽어 검사한다.   python -X utf8 tests/window_check.py <빈 폴더> [부분 …]
 부분: formats · mouse · full · dialog · assoc · start (없으면 모두). ffmpeg·numpy·Pillow 가 있어야 한다.
-창에 메시지만 보내고 커서는 움직이지 않는다. 시험하는 동안 창을 맨 앞에 두지만 글쇠 입력은 뺏지 않는다.
+창에 메시지만 보내고 커서는 움직이지 않는다. 화면이 아니라 창에서 그림을 받으므로(PrintWindow) 보이지 않는 데스크톱에서 돌린다.
 영상 가운데의 띠(빨강·8비트·파랑)로 몇 초 장면인지 읽는다."""
 import ctypes, os, pathlib, statistics, subprocess, sys, time, winreg
 import numpy as np
@@ -16,16 +16,17 @@ u, g, k = ctypes.WinDLL('user32'), ctypes.WinDLL('gdi32'), ctypes.WinDLL('kernel
 u.SetProcessDpiAwarenessContext(ctypes.c_void_p(-4)); L, Z = ctypes.c_ssize_t, ctypes.c_size_t
 for f, r, a in [(u.GetDC, W.HDC, [W.HWND]), (g.CreateCompatibleDC, W.HDC, [W.HDC]), (g.CreateCompatibleBitmap, W.HBITMAP, [W.HDC, W.INT, W.INT]), (g.SelectObject, W.HGDIOBJ, [W.HDC, W.HGDIOBJ]), (g.DeleteObject, W.BOOL, [W.HGDIOBJ]),
                 (g.BitBlt, W.BOOL, [W.HDC] + [W.INT] * 4 + [W.HDC, W.INT, W.INT, W.DWORD]), (g.GetDIBits, W.INT, [W.HDC, W.HBITMAP, W.UINT, W.UINT, W.LPVOID, W.LPVOID, W.UINT]),
-                (u.SendMessageW, L, [W.HWND, W.UINT, Z, L]), (u.PostMessageW, W.BOOL, [W.HWND, W.UINT, Z, L]), (u.SetWindowPos, W.BOOL, [W.HWND, W.HWND] + [W.INT] * 4 + [W.UINT]), (u.GetWindowTextW, W.INT, [W.HWND, W.LPWSTR, W.INT]),
+                (u.PrintWindow, W.BOOL, [W.HWND, W.HDC, W.UINT]), (u.SendMessageW, L, [W.HWND, W.UINT, Z, L]), (u.PostMessageW, W.BOOL, [W.HWND, W.UINT, Z, L]), (u.SetWindowPos, W.BOOL, [W.HWND, W.HWND] + [W.INT] * 4 + [W.UINT]), (u.GetWindowTextW, W.INT, [W.HWND, W.LPWSTR, W.INT]),
                 (k.GlobalAlloc, ctypes.c_void_p, [W.UINT, Z]), (k.GlobalLock, ctypes.c_void_p, [ctypes.c_void_p]), (k.GlobalUnlock, W.BOOL, [ctypes.c_void_p])]: f.restype, f.argtypes = r, a
 SCR = u.GetDC(None); MEM = g.CreateCompatibleDC(SCR); ENUM = ctypes.WINFUNCTYPE(ctypes.c_bool, W.HWND, W.LPARAM); bad = n_ok = 0
 
 def check(name, ok, *more):
     global bad, n_ok; n_ok += bool(ok); bad += not ok; print('통과' if ok else '실패', name, *more, flush=True)
-def grab(x, y, w, h):
-    b = g.CreateCompatibleBitmap(SCR, w, h); old = g.SelectObject(MEM, b); g.BitBlt(MEM, 0, 0, w, h, SCR, x, y, 0xCC0020); g.SelectObject(MEM, old)
-    head = (ctypes.c_byte * 40).from_buffer_copy(np.array([40, w, -h], '<i4').tobytes() + np.array([1, 32], '<i2').tobytes() + bytes(24)); o = np.empty((h, w, 4), 'u1')
-    g.GetDIBits(MEM, b, 0, h, o.ctypes.data, head, 0); g.DeleteObject(b); return o[:, :, 2::-1]
+def grab(win, x, y, w, h):
+    """창 `win` 이 그린 것에서 화면 자리 x, y 의 w×h."""
+    q = W.RECT(); u.GetWindowRect(win, ctypes.byref(q)); W0, H0 = q.right - q.left, q.bottom - q.top; x -= q.left; y -= q.top; b = g.CreateCompatibleBitmap(SCR, W0, H0); old = g.SelectObject(MEM, b); u.PrintWindow(win, MEM, 2); g.SelectObject(MEM, old)
+    head = (ctypes.c_byte * 40).from_buffer_copy(np.array([40, W0, -H0], '<i4').tobytes() + np.array([1, 32], '<i2').tobytes() + bytes(24)); o = np.empty((H0, W0, 4), 'u1')
+    g.GetDIBits(MEM, b, 0, H0, o.ctypes.data, head, 0); g.DeleteObject(b); return o[y:y + h, x:x + w, 2::-1]
 def name(f, h): b = ctypes.create_unicode_buffer(400); f(h, b, 400); return b.value
 cls, title = lambda h: name(u.GetClassNameW, h), lambda h: name(u.GetWindowTextW, h)
 def tops(pid, c):
@@ -54,21 +55,24 @@ class Win:
         if front: u.SetWindowPos(self.h, W.HWND(-1), 0, 0, 0, 0, 0x13)
     def area(self): r = W.RECT(); u.GetClientRect(self.h, ctypes.byref(r)); p = W.POINT(0, 0); u.ClientToScreen(self.h, ctypes.byref(p)); return p.x, p.y, r.right, r.bottom
     def second(self, at=.47):
-        x, y, w, h = self.area(); p = grab(x, y + int(h * at), w, 1)[0].astype(int); R, G, B = p.T
+        x, y, w, h = self.area(); p = grab(self.h, x, y + int(h * at), w, 1)[0].astype(int); R, G, B = p.T
         a, b = np.flatnonzero((R > 150) & (G < 100) & (B < 100)), np.flatnonzero((B > 150) & (R < 100) & (G < 100))
         if len(a) < w * .03 or len(b) < w * .03 or b[0] - a[-1] < w * .2: return None
         v = [G[int(a[-1] + (b[0] - a[-1]) * (i + .5) / 8)] for i in range(8)]; return None if any(70 < t < 180 for t in v) else sum((t > 180) << i for i, t in enumerate(v))
     def msg(self, m, x, y=None, wp=0): h = self.area()[3]; u.PostMessageW(self.h, m, wp, (int(y if y is not None else h - 14 * self.d) & 0xFFFF) << 16 | int(x) & 0xFFFF)
+    def rest(self, x, y=None):
+        """커서가 그 자리에 있을 때 숨기는 때가 되면 재생바가 남는가. 보이지 않는 데스크톱에는 커서가 없어 윈도가 곧 「나갔다」고 알리므로, 그 알림보다 앞에 처리되도록 두 가지를 잇달아 넣는다."""
+        h = self.area()[3]; p = (int(y if y is not None else h - 14 * self.d) & 0xFFFF) << 16 | int(x) & 0xFFFF; u.PostMessageW(self.h, 0x200, 0, p); u.PostMessageW(self.h, 0x113, 2, 0); time.sleep(.2); return self.bar_seen()
     def click(self, x, y=None): self.msg(0x201, x, y, 1); self.msg(0x202, x, y)
     def key(self, v): u.PostMessageW(self.h, 0x100, v, 0)
     def wheel(self, n): u.PostMessageW(self.h, 0x20A, (120 * n & 0xFFFF) << 16, 0)
     def at(self, t, length=20): return 40 * self.d + t / length * (self.area()[2] - 168 * self.d)      # 재생바에서 t 초의 자리
     def snd(self, dx): return self.area()[2] - (128 - dx) * self.d                                       # 스피커 왼쪽 끝에서 dx
-    def bar(self): x, y, w, h = self.area(); b = int(29 * self.d); return grab(x, y + h - b, w, b)
+    def bar(self): x, y, w, h = self.area(); b = int(29 * self.d); return grab(self.h, x, y + h - b, w, b)
     def bar_seen(self): b = self.bar(); s = b[len(b) // 2 + int(6 * self.d), -int(8 * self.d)]; return bool((abs(s.astype(int) - 0x21) < 6).all())
     def volume(self): b = self.bar(); r = b[len(b) // 2 - int(6 * self.d)][int(-94 * self.d - 4 * self.d):].astype(int).min(axis=1); w = np.flatnonzero(r > 230); return None if not len(w) else round((w.mean() / self.d - 4) / .8)
     def drop(self, path): d = np.array([20, 0, 0, 0, 1], '<i4').tobytes() + (str(path) + '\0\0').encode('utf-16le'); m = k.GlobalAlloc(0x2042, len(d)); ctypes.memmove(k.GlobalLock(m), d, len(d)); k.GlobalUnlock(m); u.PostMessageW(self.h, 0x233, m, 0)
-    def shot(self, n): x, y, w, h = self.area(); i = Image.fromarray(grab(x, y, w, h).copy()); i.thumbnail((1000, 700)); i.save(OUT / f'{n}.png')
+    def shot(self, n): x, y, w, h = self.area(); i = Image.fromarray(grab(self.h, x, y, w, h).copy()); i.thumbnail((1000, 700)); i.save(OUT / f'{n}.png')
     def dialog(self, sec=6): d = wait(lambda: tops(self.p.pid, '#32770'), sec); time.sleep(.7); return d and d[0]
     def close(self):
         u.PostMessageW(self.h, 0x10, 0, 0)
@@ -103,7 +107,7 @@ def full():
     w = Win(film('mp4')); wait(lambda: w.second() is not None, 4); a = w.area(); x, y = a[2] // 2, a[3] // 3
     w.msg(0x203, x, y, 1); time.sleep(.6); b = w.area(); check('두 번 눌러 전체 화면', (b[2], b[3]) == (u.GetSystemMetrics(0), u.GetSystemMetrics(1)), b); check('재생바가 잠깐 보임', w.bar_seen()); c0 = cursor(); time.sleep(2.3); moved = cursor() != c0; check('2초 뒤 숨음', not w.bar_seen(), '(진짜 커서가 움직여 다시 해야 함)' if moved else ''); w.shot('전체 화면(숨음)')
     w.msg(0x200, x + 9, y + 9); time.sleep(.3); check('마우스를 움직이면 보임', w.bar_seen()); w.click(w.at(14.5)); time.sleep(.5); s = w.second(); check('전체 화면에서 이동', s in (14, 15), s); w.shot('전체 화면(보임)')
-    w.msg(0x200, w.at(6)); time.sleep(2.6); check('재생바 위에 있으면 숨지 않음', w.bar_seen()); w.msg(0x200, x, y); c0 = cursor(); time.sleep(2.6); moved = cursor() != c0; check('벗어나면 숨음', not w.bar_seen(), '(진짜 커서가 움직여 다시 해야 함)' if moved else ''); w.click(w.at(3)); time.sleep(.4); check('숨은 재생바는 눌리지 않음', w.second() not in (3, 4), w.second())
+    check('재생바 위에 있으면 숨지 않음', any(w.rest(w.at(6)) for _ in range(5))); check('영상 위에 있으면 숨음', not any(w.rest(x + i, y) for i in range(5))); w.msg(0x200, x, y); c0 = cursor(); time.sleep(2.6); moved = cursor() != c0; check('벗어나면 숨음', not w.bar_seen(), '(진짜 커서가 움직여 다시 해야 함)' if moved else ''); w.click(w.at(3)); time.sleep(.4); check('숨은 재생바는 눌리지 않음', w.second() not in (3, 4), w.second())
     w.key(0x1B); time.sleep(.6); check('Esc 로 되돌아옴', w.area() == a, w.area()); check('재생바 보임', w.bar_seen()); w.msg(0x203, w.at(8), wp=1); w.msg(0x202, w.at(8)); time.sleep(.5); check('재생바를 두 번 눌러도 전체 화면이 아님', w.area() == a); u.ShowWindow(w.h, 6); time.sleep(.4); u.ShowWindow(w.h, 9); time.sleep(.6); check('작게 내렸다 되돌림', w.area() == a and w.second() is not None); check('닫힘', w.close() == 0)
 def kids(d): o = []; f = ENUM(lambda c, _: o.append(c) or True); u.EnumChildWindows(d, f, 0); return o
 def dialog():

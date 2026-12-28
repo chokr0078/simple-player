@@ -19,26 +19,35 @@ fn main() {
     println!("cargo:rerun-if-changed=res");
     let v = std::env::var("CARGO_PKG_VERSION").unwrap();
     let n = v.replace('.', ",");
-    let text = format!(
+    // 만든 사람 이름(CompanyName·LegalCopyright)은 백신이 정체 모를 파일로 잘못 경고하는 일을 줄이려고 적었다. 회사는 없고 개인 이름이다.
+    let mut text = String::from(
         r#"#pragma code_page(65001)
 1 ICON "app.ico"
-
 1 24 "app.manifest"
+"#,
+    );
+    // 탐색기의 속성·「연결 프로그램」·작업 관리자에 나오는 이름. 윈도가 화면 언어에 맞는 것을 고른다.
+    for (lang, block, id, name) in [("0x12, 1", "0412", "0x412", "심플재생기"), ("0x09, 1", "0409", "0x409", "Simple Player")] {
+        text += &format!(
+            r#"LANGUAGE {lang}
 1 VERSIONINFO
 FILEVERSION {n},0
 PRODUCTVERSION {n},0
 BEGIN
-  BLOCK "StringFileInfo" BEGIN BLOCK "041204b0" BEGIN
-    VALUE "FileDescription", "심플재생기"
-    VALUE "ProductName", "심플재생기"
+  BLOCK "StringFileInfo" BEGIN BLOCK "{block}04b0" BEGIN
+    VALUE "FileDescription", "{name}"
+    VALUE "ProductName", "{name}"
+    VALUE "CompanyName", "Cho Kyoung Rae"
+    VALUE "LegalCopyright", "Copyright (c) 2026 Cho Kyoung Rae"
     VALUE "FileVersion", "{v}"
     VALUE "ProductVersion", "{v}"
     VALUE "OriginalFilename", "SimplePlayer.exe"
   END END
-  BLOCK "VarFileInfo" BEGIN VALUE "Translation", 0x412, 1200 END
+  BLOCK "VarFileInfo" BEGIN VALUE "Translation", {id}, 1200 END
 END
 "#
-    );
+        );
+    }
     let out = PathBuf::from(std::env::var("OUT_DIR").unwrap());
     let (script, res) = (out.join("app.rc"), out.join("app.res"));
     std::fs::write(&script, text).unwrap();

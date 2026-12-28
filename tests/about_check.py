@@ -54,7 +54,8 @@ class App:
     def press(self, i): u.SendMessageW(self.item(i), 0xF5, 0, None)
     def go(self):
         """눌러서 확인이나 받기가 끝날 때까지 기다린다."""
-        self.press(601); until(lambda: not wins('AppKitAbout', self.pid) or u.IsWindowEnabled(self.item(601)) and '중입니다' not in self.note()); return self.note() if wins('AppKitAbout', self.pid) else ''
+        old = self.note(); self.press(601); until(lambda: self.note() != old or not u.IsWindowEnabled(self.item(601)), .5)      # 누른 것을 창이 받을 때까지
+        until(lambda: not wins('AppKitAbout', self.pid) or u.IsWindowEnabled(self.item(601)) and '…' not in self.note()); return self.note() if wins('AppKitAbout', self.pid) else ''
     def shut(self): self.press(2); until(lambda: not wins('AppKitAbout', self.pid))
     def close(self): u.PostMessageW(self.h, 0x10, 0, 0); return until(lambda: self.p.poll() is not None)
 def saved(): p = DATA / SAVED; return p.read_text('utf-8') if p.exists() else ''
@@ -80,4 +81,18 @@ u.PostMessageW(w[0][0], 0x10, 0, 0); until(lambda: not wins(MAIN))
 a = App(); check('확인을 끄면 스스로 확인하지 않음', '새 버전' not in text(a.h)); a.close(); (DATA / SAVED).write_text(saved().replace('확인=끔', '확인=켬').replace(time.strftime('%Y-%m-%d'), '2020-01-01').replace('9.0.0', ''), 'utf-8', newline='')
 offer('9.1.0', [exe]); a = App(); check('하루 한 번 스스로 확인해 제목으로 알림', until(lambda: '새 버전 9.1.0' in text(a.h)), text(a.h)); check('날짜와 버전을 적음', time.strftime('%Y-%m-%d') in saved() and '9.1.0' in saved(), saved()); check('창을 띄워 막지 않음', not wins('AppKitAbout', a.pid))
 a.about(); check('정보에서 바로 받을 수 있음', text(a.item(601)) == '받아서 바꾸기'); a.shut(); a.close(); a = App(); check('같은 날 다시 켜면 제목은 그대로', '새 버전' not in text(a.h), text(a.h)); check('닫힘', a.close() and a.p.returncode == 0)
+def english(n):
+    """영어 화면에 한글이 남았는지, 글자가 제 칸에 다 들어가는지 본다."""
+    shot(a.d, n); bad, d, h = [text(a.d)] if hangul(text(a.d)) else [], u.GetDpiForWindow(W.HWND(a.d)) / 96, None
+    while h := u.FindWindowExW(a.d, h, None, None):
+        t, r, k = text(h), W.RECT(), W.RECT()
+        if hangul(t): bad.append(t)
+        u.GetClientRect(W.HWND(h), ctypes.byref(r)); i = u.GetDlgCtrlID(W.HWND(h))
+        if not t or i in (700, 602): continue      # 넘겨 보는 라이선스와, 글을 옆에 따로 둔 확인란
+        dc = u.GetDC(h); old = g.SelectObject(dc, u.SendMessageW(h, 0x31, 0, None)); k.right = r.right; many = r.bottom > 30 * d and i not in (601, 2); u.DrawTextW(W.HDC(dc), t, -1, ctypes.byref(k), 0xC00 | (0x2010 if many else 0x20)); g.SelectObject(dc, old); u.ReleaseDC(h, dc)
+        if k.right > r.right - (8 * d if i in (601, 2) else 0) or k.bottom > r.bottom + 1: bad.append(f'잘림 {t!r}')
+    check(n, not bad, bad)
+def hangul(s): return any('가' <= c <= '힣' for c in s)
+os.environ['APPKIT_LANG'] = 'en'; offer(rel.VERSION); a = App(); a.about(); english('4 영어 정보'); check('영어: 가장 새 버전', 'latest version' in a.go(), a.note()); english('5 영어 확인 뒤'); offer('9.2.0', [exe]); a.go(); english('6 영어 새 버전'); check('영어: 단추', text(a.item(601)) == 'Update now')
+(NEW / exe).unlink(); check('영어: 받지 못함', 'Could not reach GitHub' in a.go(), a.note()); english('7 영어 실패'); a.shut(); check('영어: 제목', 'version 9.2.0 available' in text(a.h) and not hangul(text(a.h)), text(a.h)); check('영어로 써도 설정의 낱말은 같음', '새 버전=9.2.0' in saved(), saved()); a.close()
 print(f'\n통과 {good} · 실패 {bad}'); sys.exit(bool(bad))

@@ -2,6 +2,7 @@
 //!
 //! 지금 사용자의 것(HKCU)에만 적고, 해제하면 적은 것만 지운다. 기본 앱으로 정하는 것은 윈도 설정에서 사용자가 한다.
 
+use crate::lang::t;
 use crate::wide;
 use std::ptr::{null, null_mut};
 use windows_sys::Win32::System::Registry::*;
@@ -25,11 +26,11 @@ fn values() -> Vec<(String, String, String)> {
     let (r, exe) = (root(), exe());
     let (prog, cap) = (format!(r"{r}\Classes\{PROG}"), format!(r"{r}\SimplePlayer\Capabilities"));
     let mut v = vec![
-        (prog.clone(), String::new(), "영상".into()),
+        (prog.clone(), String::new(), t("영상", "Video").into()),
         (format!(r"{prog}\DefaultIcon"), String::new(), format!("\"{exe}\",0")),
         (format!(r"{prog}\shell\open\command"), String::new(), format!("\"{exe}\" \"%1\"")),
-        (cap.clone(), "ApplicationName".into(), "심플재생기".into()),
-        (cap.clone(), "ApplicationDescription".into(), "영상만 보여 주는 재생기".into()),
+        (cap.clone(), "ApplicationName".into(), crate::name().into()),
+        (cap.clone(), "ApplicationDescription".into(), t("영상만 보여 주는 재생기", "Video player with nothing but the video").into()),
         (format!(r"{r}\RegisteredApplications"), "SimplePlayer".into(), cap.clone()),
     ];
     for e in VIDEO {

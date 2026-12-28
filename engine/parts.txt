@@ -1,0 +1,100 @@
+# libmpv-2.dll(media-kit/libmpv-win32-video-cmake 의 20261123 배포본, mpv v0.42.0) 안에 든 부품. 이름 · 소스 주소 · 버전(커밋) · 더 읽을 라이선스 파일
+# 근거: 배포본과 함께 올라온 build-x86_64.json(부품마다의 커밋)과 libmpv-2.pdb 의 연결된 모듈 목록(지문이 DLL 과 같다). 설정에만 있고 연결되지 않은 것(LZO·zvbi·libmysofa·libbs2b·libaribcaption·x264 등)은 뺐다.
+# spirv-cross·curl·openssl·fontconfig 는 만든 곳이 수정 파일을 적용한 것이라 json 의 커밋이 원래 저장소에 없다. 적은 커밋에 그 수정 파일을 적용하면 json 의 트리 지문과 똑같다(12-28 확인).
+# mingw 는 json 에 없어 만든 때의 마지막 커밋이다.
+mpv https://github.com/mpv-player/mpv.git b0841e8c4d156b8403dc1876c4cbd9011eb583f3
+ffmpeg https://github.com/FFmpeg/FFmpeg.git 74e4393595cf2b5857f0da925c4e0dd74ea306e5
+fribidi https://github.com/fribidi/fribidi.git 15393e4937aa95bcf865d92143735746aeb654fa
+lcms2 https://github.com/mm2/Little-CMS.git 914ab50e951debe896bd43510515cbd9be6bfff9
+libarchive https://github.com/libarchive/libarchive.git 0fdf26e5135c4ce523dde176ea5f8d9f8e5ff704
+libass https://github.com/libass/libass.git 841c52561c39df6767e3948efa8e5307efb11f1f
+libiconv https://git.savannah.gnu.org/git/libiconv.git v1.19.1
+libjpeg https://github.com/libjpeg-turbo/libjpeg-turbo.git 16317632aaee2fad65c979d3c61b0f2ecf6094ec
+libpng https://github.com/glennrp/libpng.git e88e1735a26788df76a570c59d1183c883e71401
+uchardet https://gitlab.freedesktop.org/uchardet/uchardet.git 06029ec3340cdf6bf9a6a537dafb3f39eda0560e
+shaderc https://github.com/google/shaderc.git 05814952134d09f8b54ae925afe578fc341cf6c1
+glslang https://github.com/KhronosGroup/glslang.git 6334e1549a49989e04b5329a6a39a328247fd6ed
+spirv-tools https://github.com/KhronosGroup/SPIRV-Tools.git 3c8fd35297315682906894621677f1b7003461ef
+spirv-headers https://github.com/KhronosGroup/SPIRV-Headers.git fb1379425b16e58dcbdda7be0f8604a7f5cdce78
+spirv-cross https://github.com/KhronosGroup/SPIRV-Cross.git 57e4efcc84112abcd426dc5ec248b5339bee04f2
+libplacebo https://github.com/haasn/libplacebo.git 70c50593b8d6e7551ebc16ecfd4b48b2cdfd9200
+fast_float https://github.com/fastfloat/fast_float.git 517e6b8e008341fc4ebf80cc709d8b51610a888e
+xxhash https://github.com/Cyan4973/xxHash.git 2ec67caeb18ec15ae60c0853174331089acddfc0
+subrandr https://github.com/afishhh/subrandr.git 5a3e258128bb93cb88613f239e3058f46d5261e3
+curl https://github.com/curl/curl.git 64d03b252ec62d0c8788cfd27bbd2c5cce639ca2
+brotli https://github.com/google/brotli.git fed075f48eaffa447243a8e0452a88b103506118
+c-ares https://github.com/c-ares/c-ares.git 46266f4ae2d309ce52009d85fc6198b5f0db6225
+libpsl https://github.com/rockdaboot/libpsl.git 88331dae18f1824ab033f7e77880cf65814fc21a src/LICENSE.chromium
+libssh https://gitlab.com/libssh/libssh-mirror.git ae59cf0785d38132cef8937e2329bdf3b69e05eb
+nghttp2 https://github.com/nghttp2/nghttp2.git 03fe9f52bfddb89b758d5e7ed0f4103b8c60a937
+nghttp3 https://github.com/ngtcp2/nghttp3.git 27268d13047ce22e9849c74427bafd19688c3785
+ngtcp2 https://github.com/ngtcp2/ngtcp2.git 2ad2b84d395b6afeebf881dc71e252d7c422bd16
+openssl https://github.com/openssl/openssl.git 888fa4ed34b478cb4c39eef0281b9c5e7e223227
+zlib https://github.com/zlib-ng/zlib-ng.git 9374b1b66f9cdaee5fc0f7f927ffff887b884428
+zstd https://github.com/facebook/zstd.git 2b9c7831529e40146060149c25581685a3723adf
+bzip2 https://gitlab.com/bzip2/bzip2.git 66c46b8c9436613fd81bc5d03f63a61933a4dcc3
+xz https://github.com/tukaani-project/xz.git c308e9f27201300fd042d3e7324a21e55c25852f
+libxml2 https://github.com/GNOME/libxml2.git 21c8223ac091b81d5914c52eb20b1b063e29cb92
+libmodplug https://github.com/Konstanty/libmodplug.git a52647673746f5ba944bf3cc09be8ccb51cc9db5
+libopenmpt https://github.com/OpenMPT/openmpt.git libopenmpt-0.8.10
+ogg https://github.com/xiph/ogg.git be05b13e98b048f0b5a0f5fa8ce514d56db5f822
+vorbis https://github.com/xiph/vorbis.git c2aa86b05e981c96bf381fc6aa11cdd03eccc2fb
+libsoxr https://gitlab.com/shinchiro/soxr.git 945b592b70470e29f917f4de89b4281fbbd540c0
+libvpx https://chromium.googlesource.com/webm/libvpx.git 0c7afa13cc76906a0895eb8661703373561b37c7 third_party/libyuv/LICENSE third_party/x86inc/LICENSE
+libzimg https://github.com/sekrit-twc/zimg.git 9806db428022893543121c94c7069263cd92a71a
+graphengine https://github.com/sekrit-twc/graphengine.git b23cbce403f019888f8328e7f69c028352e349d1
+fontconfig https://gitlab.freedesktop.org/fontconfig/fontconfig.git 3e9035e505c675dcbfcf2e4bdaae69b1313b1d5b
+freetype2 https://github.com/freetype/freetype.git 504159f2735e26d36f1f87e600d245e1f559f9de
+harfbuzz https://github.com/harfbuzz/harfbuzz.git 0342cc2b836e6b8b392826a705d66b0f0e864852 src/ms-use/COPYING
+libunibreak https://github.com/adah1972/libunibreak.git ff24f284a567a006c183b3507b6c650d6ec68b94
+dav1d https://code.videolan.org/videolan/dav1d.git 2a0775ca5ea055450bdfbfe81758a3c9e001f58a
+uavs3d https://github.com/uavs3/uavs3d.git 0e20d2c291853f196c68922a264bcd8471d75b68
+libsrt https://github.com/Haivision/srt.git 98ac9998f9ba8db41e7118fa867180c1536d1b74
+libvpl https://github.com/intel/libvpl.git ec718e8ede859f16d29c3cdeba3a3025031bc83d
+libva https://github.com/intel/libva.git f052e984e0c8bf10784198cc311b23c567b1367f
+libjxl https://github.com/libjxl/libjxl.git 12e4bf4087bcfc2a936596cade001f6a1f30b9ef
+highway https://github.com/google/highway.git ae905575f879c6b3b4955320b5cd81f21fedaf88
+amf-headers https://github.com/GPUOpen-LibrariesAndSDKs/AMF.git 57ee0cfb0e1a08d9041f77435653794c1b012be0
+nvcodec-headers https://github.com/FFmpeg/nv-codec-headers.git f2053071ea93137255b6dcf42e9b4c9e0965a44e include/ffnvcodec/nvEncodeAPI.h
+vapoursynth https://github.com/vapoursynth/vapoursynth.git e46204429041e95a881b61eedddd46c08f9a307c
+vulkan-header https://github.com/KhronosGroup/Vulkan-Headers.git d277a0a3cda9c682708c93279f0c72cd6b0ae3f3
+llvm https://github.com/llvm/llvm-project.git f51e6963e4edfefbc23dad9b81e5c762f01de4b8 libcxx/LICENSE.TXT libcxxabi/LICENSE.TXT libunwind/LICENSE.TXT compiler-rt/LICENSE.TXT
+mingw https://git.code.sf.net/p/mingw-w64/mingw-w64.git 219a392f34146fea03a88dbf197eb387f3928adb COPYING.MinGW-w64-runtime/COPYING.MinGW-w64-runtime.txt mingw-w64-libraries/winpthreads/COPYING
+list https://github.com/publicsuffix/list.git e1b8015c3b2f0f4f8c18659c2480fc1a22c07b20
+sfparse https://github.com/ngtcp2/sfparse.git 4b313cfd2e1b389ae632b36dcd50402307289af2
+urlparse https://github.com/ngtcp2/urlparse.git c8168839c89fc5c5917c375e1bd6ffeddf3f7f88
+core_maths crate 0.1.1
+hashbrown crate 0.15.2
+icu_collections crate 2.0.0
+icu_locale crate 2.0.0
+icu_locale_core crate 2.0.0
+icu_locale_data crate 2.0.0
+icu_properties crate 2.0.2
+icu_properties_data crate 2.0.1
+icu_provider crate 2.0.0
+icu_segmenter crate 2.0.0
+icu_segmenter_data crate 2.0.0
+libm crate 0.2.13
+litemap crate 0.8.0
+memchr crate 2.7.4
+once_cell crate 1.21.3
+potential_utf crate 0.1.2
+quick-xml crate 0.36.2
+stable_deref_trait crate 1.2.0
+thiserror crate 1.0.63
+tinystr crate 0.8.1
+unicode-bidi crate 0.3.18
+utf8_iter crate 1.0.4
+windows crate 0.61.1
+windows-collections crate 0.2.0
+windows-core crate 0.61.0
+windows-future crate 0.2.0
+windows-link crate 0.1.1
+windows-numerics crate 0.2.0
+windows-result crate 0.3.2
+windows-strings crate 0.4.0
+writeable crate 0.6.1
+yoke crate 0.8.0
+zerofrom crate 0.1.6
+zerotrie crate 0.2.2
+zerovec crate 0.11.2

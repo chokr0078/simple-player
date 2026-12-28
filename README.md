@@ -4,7 +4,9 @@
 
 - 재생바가 넓어 마우스로 누르고 끌기 쉽습니다. 끄는 동안 장면이 따라오고, 놓으면 그 자리의 장면을 정확히 보여 줍니다.
 - 영상과 같은 폴더에 같은 이름의 자막(smi·srt·ass 등)이 있으면 함께 엽니다.
+- 윈도 화면 언어가 한국어면 한국어로, 아니면 영어로 나옵니다. 오른쪽 클릭 메뉴에서 「English」나 「한국어」를 눌러 직접 고를 수도 있습니다.
 - 그래픽카드가 풀 수 있는 영상은 그래픽카드로 재생합니다.
+- 1990년대 AVI 형식(Cinepak, Indeo, Microsoft Video 1)과 H.266 영상은 화면이 나오지 않습니다.
 
 ## 쓰는 법
 
@@ -29,6 +31,16 @@
 
 창을 오른쪽 클릭해 「정보…」를 누르면 버전과 라이선스가 나옵니다. 하루에 한 번 깃허브에 접속해 새 버전이 있는지 봅니다. 보내는 정보는 프로그램 이름뿐이고, 「정보」에서 끌 수 있습니다. 새 버전은 알리기만 하며, 「받아서 바꾸기」를 누를 때만 받습니다. 새 버전이 나오면 그날 한 번 제목 표시줄로 알리고, 그 뒤에는 「정보」에서 볼 수 있습니다.
 
+## 백신이 경고할 때
+
+백신에 따라 이 프로그램을 악성이라고 경고하거나 막을 수 있습니다. **잘못된 경고(오탐)입니다.** 바이러스나 정보를 빼내는 기능은 없습니다.
+
+- 개인이 만든 새 프로그램이라 받은 사람이 적고, 만든 곳을 증명하는 유료 전자 서명이 없습니다. 백신은 이런 파일을 기계 학습으로 의심하곤 합니다. 경고 이름에 붙는 `!ml`이나 `ml.score`가 짐작했다는 표시입니다.
+- 소스 코드를 모두 공개하니 무엇을 하는 프로그램인지 누구나 확인할 수 있습니다.
+- 이 저장소의 Releases 와 연장통에서 받은 파일에만 해당하는 말입니다. 다른 곳에서 받았다면 지우고 다시 받으세요. 백신은 끄지 마세요.
+
+**Antivirus warnings** — Some antivirus software may call this program malicious or block it. **This is a false alarm.** It contains no virus and nothing that steals your information. It is a new program by one person, so few people have downloaded it, and it has no paid digital signature to prove who made it. Antivirus software often suspects such files through machine learning. Names with `!ml` or `ml.score` mean the result is a guess. All of the source code is public, so anyone can check what the program does. This applies only to files from this repository's Releases page or the Yeonjangtong site. Please keep your antivirus on.
+
 ## 직접 만들기
 
 Rust(MSVC)와 윈도 SDK 가 있으면 됩니다. 재생 엔진은 `engine/README.md` 를 보고 따로 받습니다.
@@ -41,4 +53,4 @@ python -X utf8 tests/window_check.py <빈 폴더>
 
 ## 라이선스
 
-심플재생기는 MIT 라이선스입니다. 실행 파일에 들어간 공개 부품의 라이선스는 `THIRD-PARTY.txt` 에 있습니다. 재생은 함께 든 [mpv](https://mpv.io) 의 libmpv(LGPL 2.1 이상)가 합니다. `libmpv-2.dll` 은 같은 규격의 다른 파일로 바꿔 쓸 수 있습니다.
+심플재생기는 MIT 라이선스입니다. 실행 파일에 들어간 공개 부품의 라이선스는 `THIRD-PARTY.txt` 에 있습니다. 재생은 함께 든 [mpv](https://mpv.io) 의 libmpv(LGPL 3 이상, FFmpeg 등 포함)가 합니다. 라이선스 전문과 부품마다의 소스 주소는 `libmpv-LICENSE.txt` 에 있습니다. `libmpv-2.dll` 은 같은 규격의 다른 파일로 바꿔 쓸 수 있습니다.

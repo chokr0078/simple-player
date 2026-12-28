@@ -2,6 +2,8 @@
 //!
 //! 새 버전 확인부터 받아서 바꾸기까지 이 창 안에서 한다. 단추를 누르기 전에는 받지도 바꾸지도 않는다.
 
+use crate::lang::{english, t};
+use crate::tf;
 use crate::update::{self, App, Fail, Files, Release, Saved};
 use std::cell::Cell;
 use std::ptr::{null, null_mut};
@@ -83,6 +85,16 @@ fn brush(c: u32) -> HBRUSH {
 
 fn wide(s: &str) -> Vec<u16> { s.encode_utf16().chain([0]).collect() }
 
+/// 실패한 이유. 한국어는 `update.rs` 에 있다(윈딕도 함께 쓰는 파일이라 그대로 둔다).
+fn why(e: &Fail) -> String {
+    match e {
+        _ if !english() => e.korean(),
+        Fail::Net(n) => format!("Could not reach GitHub ({n})."),
+        Fail::Fake => "The downloaded file's signature does not match, so it was not used.".into(),
+        Fail::Write(e) => format!("Could not replace the files. Your current version is unchanged.\r\n{e}"),
+    }
+}
+
 unsafe extern "system" fn proc(h: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
     let pressed = GetWindowLongPtrW(h, GWLP_USERDATA) as *const Cell<i32>;
     match msg {
@@ -111,7 +123,7 @@ struct Dialog { h: HWND, dpi: i32, fonts: Vec<HFONT> }
 
 impl Dialog {
     unsafe fn font(&mut self, size: i32, bold: bool) -> HFONT {
-        let f = CreateFontW(-(size * self.dpi / 72), 0, 0, 0, if bold { 700 } else { 400 }, 0, 0, 0, 1, 0, 0, 5, 0, wide("맑은 고딕").as_ptr());
+        let f = CreateFontW(-(size * self.dpi / 72), 0, 0, 0, if bold { 700 } else { 400 }, 0, 0, 0, 1, 0, 0, 5, 0, wide(t("맑은 고딕", "Segoe UI")).as_ptr());
         self.fonts.push(f);
         f
     }
@@ -157,8 +169,8 @@ pub fn show(owner: HWND, a: About) -> Outcome {
         let class = wide("AppKitAbout");
         let c = WNDCLASSW { lpfnWndProc: Some(proc), hInstance: inst, hCursor: LoadCursorW(null_mut(), IDC_ARROW), hIcon: LoadIconW(inst, 1 as _), lpszClassName: class.as_ptr(), ..std::mem::zeroed() };
         RegisterClassW(&c);
-        let name = a.app.get("name");
-        let h = CreateWindowExW(WS_EX_DLGMODALFRAME, class.as_ptr(), wide("정보").as_ptr(), WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_CLIPCHILDREN, 0, 0, 10, 10, owner, null_mut(), inst, null());
+        let name = t(a.app.get("name"), a.app.get("name_en"));
+        let h = CreateWindowExW(WS_EX_DLGMODALFRAME, class.as_ptr(), wide(t("정보", "About")).as_ptr(), WS_POPUP | WS_CAPTION | WS_SYSMENU | WS_CLIPCHILDREN, 0, 0, 10, 10, owner, null_mut(), inst, null());
         let pressed = Box::new(Cell::new(0));
         SetWindowLongPtrW(h, GWLP_USERDATA, &*pressed as *const Cell<i32> as isize);
         DwmSetWindowAttribute(h, 20, &1i32 as *const _ as _, 4);
@@ -172,7 +184,7 @@ pub fn show(owner: HWND, a: About) -> Outcome {
         SendMessageW(mark, 0x170, LoadImageW(inst, 1 as _, IMAGE_ICON, 48 * dpi / 96, 48 * dpi / 96, LR_SHARED) as usize, 0); // STM_SETICON
         d.child("STATIC", name, STATIC, -1, [PAD + 62, PAD - 2, full - 62, 28], title);
         d.child("STATIC", &format!("{} ({})", a.app.version, a.app.get("date")), STATIC, -1, [PAD + 62, PAD + 27, full - 62, 22], body);
-        let what = format!("만든 사람: 조경래\r\n{}\r\n광고와 제휴 프로그램이 없고 사용 기록을 모으지 않습니다.", a.what);
+        let what = tf!("만든 사람: 조경래\r\n{}\r\n광고와 제휴 프로그램이 없고 사용 기록을 모으지 않습니다.", "By Cho Kyoung Rae\r\n{}\r\nNo ads, no bundled software, no usage data.", a.what);
         let mut y = PAD + 62;
         let k = d.height(&what, full, body);
         d.child("STATIC", &what, STATIC, -1, [PAD, y, full, k], body);
@@ -187,13 +199,13 @@ pub fn show(owner: HWND, a: About) -> Outcome {
         SetWindowTheme(edit, wide("DarkMode_Explorer").as_ptr(), null());
         y += tall + 12;
         // 어두운 모양에서는 확인란의 글이 검게 나오므로 글을 따로 놓는다. 글을 눌러도 바뀐다.
-        let daily = "하루에 한 번 새 버전 확인(깃허브에 접속합니다)";
+        let daily = t("하루에 한 번 새 버전 확인(깃허브에 접속합니다)", "Check for a new version once a day (connects to GitHub)");
         let check = d.child("BUTTON", daily, WS_TABSTOP | BS_AUTOCHECKBOX as u32, DAILY, [PAD, y + 1, 14, 20], body);
         SetWindowTheme(check, wide("DarkMode_Explorer").as_ptr(), null());
         d.child("STATIC", daily, STATIC | 0x100, DAILY_TEXT, [PAD + 22, y, full - 22, 22], body); // SS_NOTIFY
         SendMessageW(check, BM_SETCHECK, a.saved.daily as usize, 0);
         y += 26;
-        let last = |s: &str| if s.is_empty() { String::new() } else { format!("마지막으로 확인한 날: {s}") };
+        let last = |s: &str| if s.is_empty() { String::new() } else { tf!("마지막으로 확인한 날: {s}", "Last checked: {s}") };
         d.child("STATIC", &last(&a.saved.checked), STATIC, CHECKED, [PAD, y, full, 20], small);
         y += 24;
         d.child("STATIC", "", STATIC, NOTE, [PAD, y, full, 60], body);
@@ -203,8 +215,8 @@ pub fn show(owner: HWND, a: About) -> Outcome {
             SetWindowTheme(b, wide("DarkMode_Explorer").as_ptr(), null());
             b
         };
-        let go = button("새 버전 확인", GO, W - PAD - 88 - 8 - 140, 140, true);
-        button("닫기", IDCANCEL, W - PAD - 88, 88, false);
+        let go = button(t("새 버전 확인", "Check now"), GO, W - PAD - 88 - 8 - 140, 140, true);
+        button(t("닫기", "Close"), IDCANCEL, W - PAD - 88, 88, false);
         y += 32 + PAD - 4;
 
         let mut r = RECT { left: 0, top: 0, right: W * dpi / 96, bottom: y * dpi / 96 };
@@ -218,12 +230,12 @@ pub fn show(owner: HWND, a: About) -> Outcome {
 
         let mut out = Outcome { saved: a.saved, found: a.found, replaced: false };
         let news = |r: &Release| {
-            d.set(NOTE, &format!("새 버전 {} ({})이 나왔습니다. 지금 버전은 {}입니다.\r\n받아서 바꾸면 프로그램이 다시 켜집니다.", r.version, r.date, a.app.version));
-            d.set(GO, "받아서 바꾸기");
+            d.set(NOTE, &tf!("새 버전 {} ({})이 나왔습니다. 지금 버전은 {}입니다.\r\n받아서 바꾸면 프로그램이 다시 켜집니다.", "Version {} ({}) is available. You have {}.\r\nThe program restarts after updating.", r.version, r.date, a.app.version));
+            d.set(GO, t("받아서 바꾸기", "Update now"));
         };
         match (&out.found, out.saved.waiting(&a.app)) {
             (Some(r), _) => news(r),
-            (None, Some(v)) => d.set(NOTE, &format!("새 버전 {v} 있음. 「새 버전 확인」을 누르면 받을 수 있습니다.")),
+            (None, Some(v)) => d.set(NOTE, &tf!("새 버전 {v} 있음. 「새 버전 확인」을 누르면 받을 수 있습니다.", "Version {v} is available. Press \"Check now\" to get it.")),
             _ => {}
         }
         if !owner.is_null() { EnableWindow(owner, 0); }
@@ -249,11 +261,11 @@ pub fn show(owner: HWND, a: About) -> Outcome {
                     d.enable(GO, false);
                     let app = a.app;
                     match out.found.clone() {
-                        None => { d.set(NOTE, "확인하는 중입니다…"); d.behind(move || Answer::Checked(app.check())) }
-                        Some(r) => { d.set(NOTE, "받는 중입니다…"); SetTimer(h, 1, 300, None); d.behind(move || Answer::Fetched(app.download(&r))) }
+                        None => { d.set(NOTE, t("확인하는 중입니다…", "Checking…")); d.behind(move || Answer::Checked(app.check())) }
+                        Some(r) => { d.set(NOTE, t("받는 중입니다…", "Downloading…")); SetTimer(h, 1, 300, None); d.behind(move || Answer::Fetched(app.download(&r))) }
                     }
                 }
-                n if n == WM_TIMER as i32 => d.set(NOTE, &format!("받는 중입니다… {:.1}MB", update::GOT.load(Ordering::Relaxed) as f64 / 1048576.)),
+                n if n == WM_TIMER as i32 => d.set(NOTE, &tf!("받는 중입니다… {:.1}MB", "Downloading… {:.1}MB", update::GOT.load(Ordering::Relaxed) as f64 / 1048576.)),
                 n if n == DONE as i32 => {
                     let mine = std::mem::take(&mut *ANSWERS.lock().unwrap_or_else(|e| e.into_inner()));
                     for answer in mine {
@@ -263,14 +275,14 @@ pub fn show(owner: HWND, a: About) -> Outcome {
                             Answer::Checked(Ok(r)) => {
                                 out.saved.learn(&r);
                                 d.set(CHECKED, &last(&out.saved.checked));
-                                match &r { Some(r) => news(r), None => d.set(NOTE, "지금 버전이 가장 새 버전입니다.") }
+                                match &r { Some(r) => news(r), None => d.set(NOTE, t("지금 버전이 가장 새 버전입니다.", "You have the latest version.")) }
                                 out.found = r;
                                 Ok(())
                             }
                             Answer::Checked(Err(e)) => Err(e),
                             Answer::Fetched(f) => f.and_then(|f| update::replace(&f)).map(|_| out.replaced = true),
                         };
-                        if let Err(e) = r { d.set(NOTE, &e.korean()) }
+                        if let Err(e) = r { d.set(NOTE, &why(&e)) }
                         SetFocus(go);
                     }
                     if out.replaced { break }

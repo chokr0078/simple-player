@@ -6,11 +6,13 @@
 
 mod about;
 mod assoc;
+mod lang;
 mod mpv;
 mod pick;
 mod settings;
 mod update;
 
+use lang::t;
 use mpv::{Event, Mpv};
 use std::ffi::c_void;
 use std::ptr::{null, null_mut};
@@ -64,6 +66,8 @@ static mut APP: *mut App = null_mut();
 fn app() -> &'static mut App { unsafe { &mut *APP } }
 
 pub fn wide(s: &str) -> Vec<u16> { s.encode_utf16().chain([0]).collect() }
+/// 프로그램 이름.
+pub fn name() -> &'static str { t("심플재생기", "Simple Player") }
 fn px(n: i32) -> i32 { unsafe { n * GetDpiForWindow(app().main).max(96) as i32 / 96 } }
 fn clock(t: f64) -> String {
     let t = t.max(0.) as i64;
@@ -162,8 +166,8 @@ impl App {
 
     /// 새 버전은 영상을 가리지 않게 제목 표시줄로만 알린다.
     fn title(&self) {
-        let name = self.file.as_deref().map_or("심플재생기", |f| f.rsplit(['\\', '/']).next().unwrap_or(f));
-        let s = match &self.news { Some(r) => format!("{name} — 새 버전 {} 있음(오른쪽 클릭 → 정보)", r.version), None => name.to_string() };
+        let name = self.file.as_deref().map_or(crate::name(), |f| f.rsplit(['\\', '/']).next().unwrap_or(f));
+        let s = match &self.news { Some(r) => tf!("{name} — 새 버전 {} 있음(오른쪽 클릭 → 정보)", "{name} — version {} available (right-click → About)", r.version), None => name.to_string() };
         unsafe { SetWindowTextW(self.main, wide(&s).as_ptr()); }
     }
 
@@ -256,7 +260,7 @@ impl App {
         unsafe {
             for f in [self.font, self.icons] { if !f.is_null() { DeleteObject(f); } }
             let make = |size: i32, quality: u32, name| CreateFontW(-px(size), 0, 0, 0, 400, 0, 0, 0, DEFAULT_CHARSET as u32, 0, 0, quality, 0, name);
-            self.font = make(13, CLEARTYPE_QUALITY as u32, w!("맑은 고딕"));
+            self.font = make(13, CLEARTYPE_QUALITY as u32, if lang::english() { w!("Segoe UI") } else { w!("맑은 고딕") });
             self.icons = make(16, ANTIALIASED_QUALITY as u32, w!("Segoe MDL2 Assets"));
         }
     }
@@ -277,20 +281,20 @@ impl App {
         fill(0, 0, all, h, BACK);
 
         // 이동하는 부분
-        let t = if let Drag::Seek(t) = self.drag { t } else { self.pos };
-        let x = if self.len > 0. { l + ((t / self.len).clamp(0., 1.) * (r - l) as f64) as i32 } else { l };
+        let now = if let Drag::Seek(t) = self.drag { t } else { self.pos };
+        let x = if self.len > 0. { l + ((now / self.len).clamp(0., 1.) * (r - l) as f64) as i32 } else { l };
         fill(l, 0, x, h, BLUE);
         if let Some(v) = self.hover { fill(v, 0, v + px(1), h, 0xAAAAAA); }
         if self.len > 0. { fill(x - px(2), 0, x + px(2), h, 0xFFFFFF); }
         SelectObject(mem, self.font);
         if self.file.is_some() && !self.failed {
-            text(&format!("{}{}", if self.paused { "멈춤  " } else { "" }, clock(t)), l + px(12), r, DT_LEFT);
+            text(&format!("{}{}", if self.paused { t("멈춤  ", "Paused  ") } else { "" }, clock(now)), l + px(12), r, DT_LEFT);
             text(&clock(self.len), l, r - px(14), DT_RIGHT);
         }
         let note = match () {
-            _ if self.sound_note => format!("소리 {:.0}", self.volume),
-            _ if self.failed => "열 수 없는 파일입니다".into(),
-            _ if self.file.is_none() => "영상을 끌어다 놓거나 왼쪽 버튼으로 여세요".into(),
+            _ if self.sound_note => tf!("소리 {:.0}", "Volume {:.0}", self.volume),
+            _ if self.failed => t("열 수 없는 파일입니다", "Cannot open this file").into(),
+            _ if self.file.is_none() => t("영상을 끌어다 놓거나 왼쪽 버튼으로 여세요", "Drop a video here or click the folder").into(),
             _ => String::new(),
         };
         text(&note, l, r, DT_CENTER);
@@ -332,39 +336,56 @@ fn open_dialog(hwnd: HWND) {
 unsafe fn menu(hwnd: HWND) {
     let m = CreatePopupMenu();
     let on = assoc::registered();
-    let about = match settings::load().update.waiting(&KIT) { Some(v) => format!("정보 — 새 버전 {v} 있음…"), None => "정보…".into() };
-    let about = wide(&about);
-    AppendMenuW(m, MF_STRING, 1, w!("파일 열기…"));
-    AppendMenuW(m, MF_STRING, 2, if app().full { w!("전체 화면 끝내기\tEsc") } else { w!("전체 화면\tEnter") });
+    let about = match settings::load().update.waiting(&KIT) { Some(v) => tf!("정보 — 새 버전 {v} 있음…", "About — version {v} available…"), None => t("정보…", "About…").into() };
+    let add = |id, s: &str| { AppendMenuW(m, MF_STRING, id, wide(s).as_ptr()); };
+    add(1, t("파일 열기…", "Open file…"));
+    add(2, if app().full { t("전체 화면 끝내기\tEsc", "Exit full screen\tEsc") } else { t("전체 화면\tEnter", "Full screen\tEnter") });
     AppendMenuW(m, MF_SEPARATOR, 0, null());
-    AppendMenuW(m, MF_STRING, 3, if on { w!("영상 파일 연결 해제") } else { w!("영상 파일에 연결하기…") });
+    add(3, if on { t("영상 파일 연결 해제", "Stop opening video files with this") } else { t("영상 파일에 연결하기…", "Open video files with this…") });
     AppendMenuW(m, MF_SEPARATOR, 0, null());
-    AppendMenuW(m, MF_STRING, 9, about.as_ptr());
+    add(8, lang::other().0);
+    add(9, &about);
     let mut p = std::mem::zeroed();
     GetCursorPos(&mut p);
     let n = TrackPopupMenu(m, TPM_RETURNCMD | TPM_RIGHTBUTTON, p.x, p.y, 0, hwnd, null());
     DestroyMenu(m);
-    let say = |s| { MessageBoxW(hwnd, s, w!("심플재생기"), MB_OK); };
+    let say = |s: &str| { MessageBoxW(hwnd, wide(s).as_ptr(), wide(name()).as_ptr(), MB_OK); };
     match n {
         1 => open_dialog(hwnd),
         2 => app().fullscreen(),
-        3 if on => { assoc::unregister(); say(w!("연결을 해제했습니다.")) }
+        3 if on => { assoc::unregister(); say(t("연결을 해제했습니다.", "Simple Player is no longer listed for video files.")) }
         3 if assoc::register() => {
-            say(w!("등록했습니다.\n\n곧 열리는 윈도 설정에서 심플재생기로 열 파일 형식(.mp4, .mkv 등)을 골라 주세요."));
+            say(t("등록했습니다.\n\n곧 열리는 윈도 설정에서 심플재생기로 열 파일 형식(.mp4, .mkv 등)을 골라 주세요.", "Done.\n\nWindows Settings will open next. Choose the file types (.mp4, .mkv and so on) to open with Simple Player."));
             ShellExecuteW(hwnd, null(), w!("ms-settings:defaultapps?registeredAppUser=SimplePlayer"), null(), null(), SW_SHOWNORMAL);
         }
-        3 => say(w!("등록하지 못했습니다.")),
+        3 => say(t("등록하지 못했습니다.", "Could not register Simple Player for video files.")),
+        8 => switch_language(),
         9 => about_box(hwnd),
         _ => {}
     }
 }
 
+/// 한국어와 영어를 바꾸고 적어 둔다. 영상 파일에 연결해 두었으면 윈도에 적은 이름도 새 언어로 고친다.
+fn switch_language() {
+    let to = lang::other().1;
+    lang::set(to);
+    settings::change(|s| s.lang = to.into());
+    let a = app();
+    a.fonts();
+    a.title();
+    a.redraw();
+    if assoc::registered() { assoc::register(); }
+}
+
 unsafe fn about_box(hwnd: HWND) {
     let r = about::show(hwnd, about::About {
         app: KIT,
-        what: "영상과 두꺼운 재생바만 있는 재생기.",
+        what: t("영상과 두꺼운 재생바만 있는 재생기.", "A video player with just the video and a thick seek bar."),
         license: include_str!("../LICENSE"),
-        parts: "함께 든 부품\n\nlibmpv 0.42.0 — mpv\nhttps://mpv.io\nLGPL 2.1 이상. 고치지 않고 따로 된 파일(libmpv-2.dll)로 함께 넣었습니다. 전문은 같은 폴더의 libmpv-LICENSE.txt에 있습니다.\n\nwindows-sys — Microsoft\nMIT 또는 Apache 2.0",
+        parts: t(
+            "함께 든 부품\n\nlibmpv 0.42.0 — mpv\nhttps://mpv.io\nLGPL 3 이상. FFmpeg 등이 들어 있습니다. 고치지 않고 따로 된 파일(libmpv-2.dll)로 함께 넣었습니다. 전문과 소스 주소는 같은 폴더의 libmpv-LICENSE.txt에 있습니다.\n\nwindows-sys — Microsoft\nMIT 또는 Apache 2.0",
+            "Included components\n\nlibmpv 0.42.0 — mpv\nhttps://mpv.io\nLGPL 3 or later. Contains FFmpeg and other libraries. Included unmodified as a separate file (libmpv-2.dll). The license texts and source addresses are in libmpv-LICENSE.txt in the same folder.\n\nwindows-sys — Microsoft\nMIT or Apache 2.0",
+        ),
         saved: settings::load().update,
         found: app().news.clone(),
     });
@@ -377,7 +398,7 @@ unsafe fn about_box(hwnd: HWND) {
         let file = a.file.clone().map(|f| std::path::absolute(&f).map(|p| p.to_string_lossy().into_owned()).unwrap_or(f));
         match update::restart(&file.iter().map(|s| s.as_str()).collect::<Vec<_>>()) {
             Ok(()) => { PostMessageW(hwnd, WM_CLOSE, 0, 0); }
-            Err(_) => { MessageBoxW(hwnd, w!("새 버전으로 바꿨습니다. 프로그램을 닫았다가 다시 열어 주세요."), w!("심플재생기"), MB_OK); }
+            Err(_) => { MessageBoxW(hwnd, wide(t("새 버전으로 바꿨습니다. 프로그램을 닫았다가 다시 열어 주세요.", "Updated to the new version. Please close the program and open it again.")).as_ptr(), wide(name()).as_ptr(), MB_OK); }
         }
     }
 }
@@ -484,6 +505,7 @@ unsafe fn dark_menus() {
 fn main() {
     let mut args: Vec<_> = std::env::args_os().skip(1).collect();
     update::after(&mut args);
+    lang::set(&settings::load().lang);
     // 창 없이 연결만 등록·해제한다.
     match args.first().and_then(|s| s.to_str()) {
         Some("--register") => std::process::exit(!assoc::register() as i32),
@@ -518,7 +540,7 @@ fn main() {
             full: false, shown: false, before: std::mem::zeroed(), font: null_mut(), icons: null_mut(), news: None,
         }));
         let a = app();
-        let main = CreateWindowExW(0, w!("SimplePlayer"), w!("심플재생기"), WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN, CW_USEDEFAULT, CW_USEDEFAULT, 800, 500, null_mut(), null_mut(), inst, null());
+        let main = CreateWindowExW(0, w!("SimplePlayer"), wide(name()).as_ptr(), WS_OVERLAPPEDWINDOW | WS_CLIPCHILDREN, CW_USEDEFAULT, CW_USEDEFAULT, 800, 500, null_mut(), null_mut(), inst, null());
         let dark = 1i32;
         DwmSetWindowAttribute(main, DWMWA_USE_IMMERSIVE_DARK_MODE as u32, &dark as *const _ as _, 4);
         a.main = main;
@@ -533,7 +555,7 @@ fn main() {
         UpdateWindow(a.bar);
         match Mpv::open(a.video, main, wake_main, a.volume) {
             Ok(m) => a.mpv = Some(m),
-            Err(e) => { MessageBoxW(main, wide(e).as_ptr(), w!("심플재생기"), MB_OK | MB_ICONERROR); return }
+            Err(e) => { MessageBoxW(main, wide(e).as_ptr(), wide(name()).as_ptr(), MB_OK | MB_ICONERROR); return }
         }
         if let Some(f) = file { a.load(&f) }
         KIT.clean();

@@ -1,0 +1,50 @@
+libmpv-2.dll — license and source information
+재생 엔진 libmpv-2.dll 의 라이선스와 소스 안내
+
+Simple Player uses libmpv (mpv 0.42.0) and FFmpeg under the GNU Lesser General
+Public License, version 3 or later. FFmpeg in this file was configured with
+--enable-version3, so version 3 applies to the library as a whole. The full
+texts of the LGPL version 3 and of the GPL version 3, which it builds on, are below.
+
+심플재생기는 libmpv(mpv 0.42.0)와 FFmpeg 를 GNU LGPL 3 이상의 조건으로 씁니다.
+LGPL 3 과 그 바탕인 GPL 3 의 전문이 아래에 있습니다.
+
+* The file is unmodified. It was taken from the media-kit project, which builds
+  libmpv for use in other programs:
+    https://github.com/media-kit/libmpv-win32-video-cmake/releases/tag/20261123
+    mpv-dev-x86_64-20261123-git-b0841e8c4d.7z
+    SHA-256 of libmpv-2.dll:
+    02294dae539c811a4439e6947f057df43fec7efe2386ce84148e91939600520c
+  media-kit 이 만들어 공개한 파일이며 고치지 않았습니다.
+
+* It is a separate file, loaded when the program runs. You may replace it with
+  your own build of the same interface, and you may modify it and reverse
+  engineer Simple Player to debug such changes.
+  따로 된 파일이라, 직접 만들거나 고친 같은 규격의 파일로 바꿔 쓸 수 있습니다.
+
+* Source code. The source of every component is at the address and version
+  listed below. The scripts and patches that built the file are:
+    https://github.com/media-kit/libmpv-win32-video-cmake/tree/db25acb742186a801daa136a22dc99284f473464
+  If an address no longer works, write to the address on
+    https://github.com/chokr0078/simple-player
+  부품마다 소스 주소와 버전을 아래에 적었습니다. 주소가 열리지 않으면 위 저장소에 알려 주세요.
+
+* spirv-cross, curl, openssl and fontconfig were built from the commits below
+  with the patches in the "packages" folder of the build scripts above.
+  이 네 부품에는 위 저장소의 packages 폴더에 있는 수정 파일이 적용되었습니다.
+
+* The versions come from the list that the builder published with the file
+  (build-x86_64.json). Components that were configured but not linked into the
+  file are not listed. The version of mingw-w64 is not in that list; it is the
+  last commit before the build.
+  버전은 만든 곳이 함께 공개한 목록을 따랐습니다.
+
+* This software is based in part on the work of the Independent JPEG Group.
+* Portions of this software are copyright The FreeType Project
+  (www.freetype.org). All rights reserved.
+* The C++ runtime (LLVM 23.1.7) is used under the Apache License 2.0 with LLVM
+  Exceptions. The Rust standard library is used under the MIT license
+  (https://github.com/rust-lang/rust).
+
+Components in libmpv-2.dll — name, version or commit, source address
+안에 든 부품 — 이름, 버전(커밋), 소스 주소

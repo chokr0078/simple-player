@@ -1,5 +1,6 @@
 id = SimplePlayer
 name = 심플재생기
+name_en = Simple Player
 repo = chokr0078/simple-player
 date = 2026-12-28
 built = SimplePlayer.exe

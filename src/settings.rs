@@ -1,4 +1,4 @@
-//! 실행 파일 옆의 「설정.txt」 — 소리 크기와 마지막 폴더, 새 버전 확인. 본 영상의 이름은 적지 않는다.
+//! 실행 파일 옆의 「설정.txt」 — 소리 크기와 마지막 폴더, 새 버전 확인, 고른 언어. 본 영상의 이름은 적지 않는다.
 
 use crate::update::Saved;
 use std::path::PathBuf;
@@ -8,6 +8,8 @@ pub struct Settings {
     pub volume: f64,
     pub folder: String,
     pub update: Saved,
+    /// `ko`·`en`. 고른 적이 없으면 비어 있고 윈도 언어를 따른다.
+    pub lang: String,
 }
 
 /// 시험으로 띄웠는가.
@@ -28,6 +30,7 @@ pub fn load() -> Settings {
         volume: volume.clamp(0., 100.),
         folder: get("폴더="),
         update: Saved { daily: get("새 버전 확인=") != "끔", checked: get("확인한 날="), noticed: get("새 버전=") },
+        lang: get("언어="),
     }
 }
 
@@ -41,10 +44,13 @@ pub fn change(f: impl FnOnce(&mut Settings)) {
     }
     let tmp = file().with_extension(format!("{}.tmp", std::process::id()));
     let u = &new.update;
-    let text = format!(
+    let mut text = format!(
         "소리={:.0}\r\n폴더={}\r\n새 버전 확인={}\r\n확인한 날={}\r\n새 버전={}\r\n",
         new.volume, new.folder, if u.daily { "켬" } else { "끔" }, u.checked, u.noticed
     );
+    if !new.lang.is_empty() {
+        text += &format!("언어={}\r\n", new.lang);
+    }
     if std::fs::write(&tmp, text).is_err() || std::fs::rename(&tmp, file()).is_err() {
         let _ = std::fs::remove_file(&tmp);
     }

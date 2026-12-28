@@ -1,6 +1,7 @@
 //! 윈도의 파일 열기 창. 마지막 폴더에서 시작하고, 윈도의 「최근 파일」에는 남기지 않는다.
 
-use crate::{assoc, settings, wide};
+use crate::lang::t;
+use crate::{assoc, name, settings, tf, wide};
 use std::ffi::c_void;
 use std::ptr::{null, null_mut};
 use windows_sys::core::{w, GUID, PCWSTR};
@@ -32,8 +33,8 @@ unsafe fn free(o: P) {
 
 fn failed(owner: HWND, hr: i32) {
     if hr as u32 != CANCELLED {
-        let text = wide(&format!("파일 열기 창을 띄우지 못했습니다 ({:08X})", hr as u32));
-        unsafe { MessageBoxW(owner, text.as_ptr(), w!("심플재생기"), MB_OK) };
+        let text = wide(&tf!("파일 열기 창을 띄우지 못했습니다 ({:08X})", "Could not show the open window ({:08X})", hr as u32));
+        unsafe { MessageBoxW(owner, text.as_ptr(), wide(name()).as_ptr(), MB_OK) };
     }
 }
 
@@ -48,7 +49,8 @@ pub fn pick(owner: HWND) -> Option<String> {
         }
         let videos = wide(&assoc::VIDEO.map(|e| format!("*.{e}")).join(";"));
         let spec = |name: PCWSTR, spec: PCWSTR| COMDLG_FILTERSPEC { pszName: name, pszSpec: spec };
-        let types = [spec(w!("영상"), videos.as_ptr()), spec(w!("모든 파일"), w!("*.*"))];
+        let (video, all) = (wide(t("영상", "Videos")), wide(t("모든 파일", "All files")));
+        let types = [spec(video.as_ptr(), videos.as_ptr()), spec(all.as_ptr(), w!("*.*"))];
         method::<SetTypes>(dialog, 4)(dialog, 2, types.as_ptr());
         method::<SetNumber>(dialog, 9)(dialog, (FOS_FORCEFILESYSTEM | FOS_FILEMUSTEXIST | FOS_PATHMUSTEXIST | FOS_DONTADDTORECENT) as u32);
         let folder = settings::load().folder;

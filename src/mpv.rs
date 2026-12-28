@@ -1,5 +1,6 @@
 //! 재생 엔진(libmpv). 창이 먼저 뜬 뒤에 불러온다.
 
+use crate::lang::t;
 use crate::wide;
 use std::ffi::{c_char, c_int, c_void, CStr, CString};
 use std::ptr::null;
@@ -47,13 +48,13 @@ impl Mpv {
             // 딸린 DLL 은 이 폴더와 윈도 폴더에서만 찾는다.
             let lib = LoadLibraryExW(wide(&dll.to_string_lossy()).as_ptr(), std::ptr::null_mut(), LOAD_LIBRARY_SEARCH_DLL_LOAD_DIR | LOAD_LIBRARY_SEARCH_SYSTEM32);
             if lib.is_null() {
-                return Err("libmpv-2.dll 을 불러오지 못했습니다.\n실행 파일과 같은 폴더에 있어야 합니다.");
+                return Err(t("libmpv-2.dll 을 불러오지 못했습니다.\n실행 파일과 같은 폴더에 있어야 합니다.", "Could not load libmpv-2.dll.\nIt must be in the same folder as the program."));
             }
             macro_rules! f {
                 ($n:literal) => {
                     match GetProcAddress(lib, concat!($n, "\0").as_ptr()) {
                         Some(p) => std::mem::transmute(p),
-                        None => return Err("libmpv-2.dll 이 맞지 않습니다."),
+                        None => return Err(t("libmpv-2.dll 이 맞지 않습니다.", "This libmpv-2.dll does not match the program.")),
                     }
                 };
             }
@@ -64,7 +65,7 @@ impl Mpv {
             let wakeup: unsafe extern "C" fn(H, unsafe extern "C" fn(*mut c_void), *mut c_void) = f!("mpv_set_wakeup_callback");
             let m = Mpv { h: create(), command: f!("mpv_command_async"), wait: f!("mpv_wait_event"), destroy: f!("mpv_terminate_destroy") };
             if m.h.is_null() {
-                return Err("재생 엔진을 시작하지 못했습니다.");
+                return Err(t("재생 엔진을 시작하지 못했습니다.", "Could not start the playback engine."));
             }
             let option = |k: &str, v: &str| {
                 if let (Ok(k), Ok(v)) = (CString::new(k), CString::new(v)) {
@@ -82,7 +83,7 @@ impl Mpv {
                 ("hwdec", "auto-safe"), ("vo", "gpu"), ("gpu-context", "d3d11"),
                 ("demuxer-max-bytes", "32MiB"), ("demuxer-max-back-bytes", "8MiB"),
                 ("sub-auto", "exact"), ("sub-font", "Malgun Gothic"),
-                ("volume-max", "100"), ("audio-client-name", "심플재생기"),
+                ("volume-max", "100"), ("audio-client-name", crate::name()),
             ] {
                 option(k, v);
             }
@@ -93,7 +94,7 @@ impl Mpv {
                 }
             }
             if init(m.h) < 0 {
-                return Err("재생 엔진을 시작하지 못했습니다.");
+                return Err(t("재생 엔진을 시작하지 못했습니다.", "Could not start the playback engine."));
             }
             wakeup(m.h, wake, owner);
             for (n, f) in [(c"time-pos", DOUBLE), (c"duration", DOUBLE), (c"volume", DOUBLE), (c"pause", FLAG), (c"mute", FLAG), (c"eof-reached", FLAG)] {
