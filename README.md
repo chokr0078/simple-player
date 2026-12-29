@@ -8,6 +8,8 @@
 - 그래픽카드가 풀 수 있는 영상은 그래픽카드로 재생합니다.
 - 1990년대 AVI 형식(Cinepak, Indeo, Microsoft Video 1)과 H.266 영상은 화면이 나오지 않습니다.
 
+쓰다가 마음에 드시면 [깃허브 저장소](https://github.com/chokr0078/simple-player)에서 스타(Star)를 눌러 주세요.
+
 ## 쓰는 법
 
 설치는 없습니다. 폴더째 원하는 곳에 두고 `SimplePlayer.exe` 를 실행하세요. `libmpv-2.dll` 은 같은 폴더에 그대로 있어야 합니다.
