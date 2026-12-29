@@ -6,11 +6,12 @@ from ctypes import wintypes as W
 from PIL import Image
 R = pathlib.Path(__file__).resolve().parent.parent; sys.path.insert(0, str(R / 'tools'))
 import make_release as rel
-CASE = {'SimplePlayer': ('SimplePlayer', 'SIMPLEPLAYER_DATA', '설정.txt', None), 'DapumZip': ('DapumZipMain', 'DAPUMZIP_DATA', '업데이트.txt', 107)}
+CASE = {'SimplePlayer': ('SimplePlayer', 'SIMPLEPLAYER_DATA', '설정.txt', None), 'DapumZip': ('DapumZipMain', 'DAPUMZIP_DATA', '업데이트.txt', 107), 'SimpleFind': ('SimpleFindWindow', 'SIMPLE_FIND_DATA', 'settings.txt', 107)}
 MAIN, ENV, SAVED, MORE = CASE[rel.APP['id']]
 OUT = pathlib.Path(sys.argv[1]).resolve(); DATA = OUT / 'data'; NEW = OUT / 'release'; HOME = OUT / 'app'
 for d in (DATA, NEW): d.mkdir(parents=True)
-shutil.copytree(rel.DIST, HOME, ignore=shutil.ignore_patterns('data', '설정.txt'))
+shutil.copytree(rel.DIST, HOME, ignore=shutil.ignore_patterns('data', '설정.txt', 'SimpleFind-data'))      # 심플찾기가 모아 둔 문서의 글은 읽지 않는다
+if rel.APP['id'] == 'SimpleFind': (OUT / 'empty').mkdir(); (DATA / SAVED).write_text(f'root={OUT / "empty"}\n', 'utf-8')      # 찾을 곳을 정해 두어야 처음 묻는 창이 뜨지 않는다
 EXE = HOME / next(iter(rel.FILES.values())); u, g, k = ctypes.WinDLL('user32'), ctypes.WinDLL('gdi32'), ctypes.WinDLL('kernel32')
 u.SetProcessDpiAwarenessContext(ctypes.c_void_p(-4)); Z, L, V = ctypes.c_size_t, ctypes.c_ssize_t, ctypes.c_void_p
 for f, r, a in [(u.FindWindowExW, W.HWND, [W.HWND, W.HWND, W.LPCWSTR, W.LPCWSTR]), (u.GetDlgItem, W.HWND, [W.HWND, W.INT]), (u.SendMessageW, L, [W.HWND, W.UINT, Z, V]), (u.PostMessageW, W.BOOL, [W.HWND, W.UINT, Z, L]), (u.IsWindowEnabled, W.BOOL, [W.HWND]),
@@ -42,13 +43,13 @@ class App:
     def about(self):
         """진짜 메뉴를 열어 마지막 항목을 고른다."""
         for _ in range(10):     # 다른 창이 앞으로 나오면 메뉴가 닫히므로 다시 연다
-            if MORE: u.PostMessageW(self.h, 0x111, MORE, u.GetDlgItem(self.h, MORE))
+            if MORE: u.PostMessageW(self.h, 0x111, MORE, u.GetDlgItem(self.h, MORE) or 0)
             else: u.PostMessageW(self.h, 0x205, 0, 100 << 16 | 100)
             until(lambda: wins('#32768', self.pid), 2); time.sleep(.6)      # 메뉴가 나타나는 동안 누른 글쇠는 사라진다
             if not wins('#32768', self.pid): continue
             for v in (0x26, 0x0D): u.PostMessageW(self.h, 0x100, v, 0); time.sleep(.2)
             if w := until(lambda: wins('AppKitAbout', self.pid), 2): self.d = w[0][0]; time.sleep(.2); return self.d
-        raise SystemExit('정보 창이 열리지 않음')
+        shot(self.h, '정보 창이 열리지 않음'); raise SystemExit(f'정보 창이 열리지 않음 — 끝난 코드 {self.p.poll()}, 잠김 {not u.IsWindowEnabled(self.h)}, 이 프로그램의 창 {[(c, len(wins(c, self.pid))) for c in (MAIN, "#32768", "#32770", "AppKitAbout", "SimpleFindSetup")]}')
     def item(self, i): return u.GetDlgItem(self.d, i)
     def note(self): return text(self.item(603))
     def press(self, i): u.SendMessageW(self.item(i), 0xF5, 0, None)
