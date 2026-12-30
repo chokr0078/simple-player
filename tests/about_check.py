@@ -1,5 +1,5 @@
 """정보 창과 업데이트를 진짜 창으로 검사한다. 받는 곳은 시험 폴더라 인터넷에 나가지 않는다.   python -X utf8 tests/about_check.py <빈 폴더>
-여러 프로그램이 함께 쓰는 파일이라 `글/app-kit` 에서 고치고 옮긴다. 먼저 tools/make_dist.py 를 하고, 서명 열쇠(글/app-key)가 있어야 한다.
+여러 프로그램이 함께 쓰는 파일이라 공용 원본에서 고치고 옮긴다. 먼저 tools/make_dist.py 를 하고, 서명 열쇠가 있어야 한다.
 창 메시지만 보내므로 쓰던 마우스와 키보드를 건드리지 않는다. dist 의 사본으로 하므로 쓰던 프로그램은 바뀌지 않는다."""
 import atexit, ctypes, hashlib, os, pathlib, shutil, subprocess, sys, time
 from ctypes import wintypes as W

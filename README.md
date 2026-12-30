@@ -10,6 +10,12 @@
 
 쓰다가 마음에 드시면 [깃허브 저장소](https://github.com/chokr0078/simple-player)에서 스타(Star)를 눌러 주세요.
 
+## 받기
+
+[가장 새 버전 받기](https://github.com/chokr0078/simple-player/releases/latest) · [화면 사진과 자세한 설명](https://tools.chokyoungrae.com/tools/simpleplayer/)
+
+**English** — Simple Player is a Windows video player with nothing but the video and a thick seek bar. No ads, no playlist, no history. The program is in English unless Windows is in Korean. [Download](https://github.com/chokr0078/simple-player/releases/latest) · [Details in English](https://tools.chokyoungrae.com/en/tools/simpleplayer/)
+
 ## 쓰는 법
 
 설치는 없습니다. 폴더째 원하는 곳에 두고 `SimplePlayer.exe` 를 실행하세요. `libmpv-2.dll` 은 같은 폴더에 그대로 있어야 합니다.
@@ -36,7 +42,7 @@
 
 **영상을 두 번 눌러 바로 열려면** 창을 오른쪽 클릭해 「영상 파일에 연결하기…」를 누르고, 열리는 윈도 설정에서 파일 형식(.mp4, .mkv 등)을 고르세요. 지금 사용자에게만 등록되며, 같은 메뉴에서 해제하면 등록한 것만 지웁니다. 폴더를 옮겼다면 다시 등록해야 합니다.
 
-기억하는 것은 소리 크기와 음소거, 자막과 연속 재생을 켰는지, 마지막 영상의 폴더, 새 버전을 확인한 날뿐입니다. 같은 폴더의 `설정.txt` 에 적히고, 지우면 처음 상태로 돌아갑니다.
+기억하는 것은 소리 크기와 음소거, 자막과 연속 재생을 켰는지, 마지막 영상의 폴더, 고른 언어, 새 버전 확인에 쓰는 것(확인할지, 확인한 날, 알려 준 버전)뿐입니다. 같은 폴더의 `설정.txt` 에 적히고, 지우면 처음 상태로 돌아갑니다.
 
 ## 정보와 새 버전
 
@@ -56,7 +62,7 @@
 - 윈도 11에 든 Microsoft Defender로 직접 검사했을 때는 걸리지 않았습니다. 그래도 컴퓨터에 따라 윈도가 받는 것을 막을 수 있습니다.
 - 개인이 만든 새 프로그램이라 받은 사람이 적고, 만든 곳을 증명하는 유료 전자 서명이 없습니다. 짐작으로 검사하는 백신은 이런 파일을 의심하곤 합니다.
 - 소스 코드를 모두 공개하니 무엇을 하는 프로그램인지 누구나 확인할 수 있습니다.
-- 이 저장소의 Releases 와 연장통(= 툴박스)에서 받은 파일에만 해당하는 말입니다. 다른 곳에서 받았다면 지우고 다시 받으세요. 백신은 끄지 마세요.
+- 이 저장소의 [Releases](https://github.com/chokr0078/simple-player/releases) 와 [연장통(= 툴박스)](https://tools.chokyoungrae.com/)에서 받은 파일에만 해당하는 말입니다. 다른 곳에서 받았다면 지우고 다시 받으세요. 백신은 끄지 마세요.
 
 **Antivirus warnings** — Results for version 1.1.0 on [VirusTotal](https://www.virustotal.com), checked on December 31, 2026. `SimplePlayer.exe`: **69 of 70 engines found nothing. Only Microsoft gave a warning.** No engine gave a warning about the other files. **Such a warning is a false alarm.** The program contains no virus and nothing that steals your information. **Microsoft** reported `Trojan:Win32/Wacatac.B!ml`. The `ml` stands for machine learning. It means the result is a guess based on what the file looks like. Microsoft Defender in Windows 11 found nothing when I scanned the file with it. Even so, Windows may block the download on some computers. It is a new program by one person, so few people have downloaded it, and it has no paid digital signature to prove who made it. Engines that rely on guesses often suspect such files. All of the source code is public, so anyone can check what the program does. This applies only to files from this repository's Releases page or the Toolbox (= Yeonjangtong) site. Please keep your antivirus on.
 
