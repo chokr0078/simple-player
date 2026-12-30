@@ -53,7 +53,7 @@ struct App {
     file: Option<String>, failed: bool,
     pos: f64, len: f64, paused: bool, ended: bool,
     /// `kept` 는 설정에 적힌 크기. 이 창에서 바꾸지 않았으면 다른 창이 적은 것을 덮지 않는다.
-    volume: f64, kept: f64, muted: bool, sound_note: bool,
+    volume: f64, kept: f64, muted: bool, kept_mute: bool, sound_note: bool,
     drag: Drag, asked: f64, busy: bool, hover: Option<i32>, mouse: LPARAM, cursor: (i32, i32),
     /// 전체 화면 / 그때 재생바가 보이는가.
     full: bool, shown: bool, before: WINDOWPLACEMENT,
@@ -204,7 +204,7 @@ impl App {
     /// 글쇠·바퀴로 바꾼 크기는 잠깐 글자로 보여 준다.
     fn louder(&mut self, by: i32) {
         self.wake();
-        if by > 0 { self.run(&["set", "mute", "no"]); }
+        if by > 0 { self.set_mute(false); }
         self.set_volume(self.volume + by as f64);
         self.sound_note = true;
         unsafe { SetTimer(self.main, T_SOUND, 1200, None); }
@@ -217,7 +217,17 @@ impl App {
         self.run(&["set", "volume", &format!("{:.0}", self.volume)]);
     }
 
+    fn set_mute(&mut self, on: bool) {
+        self.muted = on;
+        self.run(&["set", "mute", if on { "yes" } else { "no" }]);
+    }
+
+    /// 창이 여럿일 때 서로의 것을 덮지 않도록 이 창에서 바꾼 것만 적는다.
     fn keep_volume(&mut self) {
+        if self.muted != self.kept_mute {
+            self.kept_mute = self.muted;
+            settings::change(|s| s.muted = self.muted);
+        }
         if self.volume != self.kept {
             self.kept = self.volume;
             settings::change(|s| s.volume = self.volume);
@@ -226,7 +236,7 @@ impl App {
 
     fn sound_at(&mut self, x: i32) {
         let v = (x - self.track().1 - speaker_w()) as f64 / slider_w() as f64 * 100.;
-        self.run(&["set", "mute", "no"]);
+        self.set_mute(false);
         self.set_volume(v);
         self.redraw();
     }
@@ -430,7 +440,7 @@ unsafe extern "system" fn proc(hwnd: HWND, msg: u32, wp: WPARAM, lp: LPARAM) -> 
         // 두 번 누른 것의 둘째 누름도 재생바에서는 그냥 누름이다.
         WM_LBUTTONDOWN | WM_LBUTTONDBLCLK if on_track => { SetCapture(hwnd); a.drag = Drag::Seek(a.time_at(x)); (a.asked, a.busy) = (-1., false); a.follow(); a.redraw() }
         WM_LBUTTONDOWN | WM_LBUTTONDBLCLK if on_bar && x >= right => {
-            if x < right + speaker_w() { a.run(&["cycle", "mute"]) } else { SetCapture(hwnd); a.drag = Drag::Sound; a.sound_at(x) }
+            if x < right + speaker_w() { a.set_mute(!a.muted); a.keep_volume(); a.redraw() } else { SetCapture(hwnd); a.drag = Drag::Sound; a.sound_at(x) }
         }
         WM_LBUTTONDBLCLK if !on_bar => a.fullscreen(),
         WM_MOUSEMOVE => {
@@ -532,10 +542,11 @@ fn main() {
         c.lpszClassName = w!("SimplePlayerVideo");
         RegisterClassW(&c);
 
+        let saved = settings::load();
         let file = args.first().map(|s| s.to_string_lossy().into_owned());
         APP = Box::into_raw(Box::new(App {
             main: null_mut(), video: null_mut(), bar: null_mut(), mpv: None, file: None, failed: false,
-            pos: 0., len: 0., paused: false, ended: false, volume: settings::load().volume, kept: settings::load().volume, muted: false, sound_note: false,
+            pos: 0., len: 0., paused: false, ended: false, volume: saved.volume, kept: saved.volume, muted: saved.muted, kept_mute: saved.muted, sound_note: false,
             drag: Drag::None, asked: -1., busy: false, hover: None, mouse: -1, cursor: (0, 0),
             full: false, shown: false, before: std::mem::zeroed(), font: null_mut(), icons: null_mut(), news: None,
         }));
@@ -553,7 +564,7 @@ fn main() {
         a.layout();
         ShowWindow(main, SW_SHOWNORMAL);
         UpdateWindow(a.bar);
-        match Mpv::open(a.video, main, wake_main, a.volume) {
+        match Mpv::open(a.video, main, wake_main, a.volume, a.muted) {
             Ok(m) => a.mpv = Some(m),
             Err(e) => { MessageBoxW(main, wide(e).as_ptr(), wide(name()).as_ptr(), MB_OK | MB_ICONERROR); return }
         }

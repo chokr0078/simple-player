@@ -27,7 +27,7 @@
 
 **영상을 두 번 눌러 바로 열려면** 창을 오른쪽 클릭해 「영상 파일에 연결하기…」를 누르고, 열리는 윈도 설정에서 파일 형식(.mp4, .mkv 등)을 고르세요. 지금 사용자에게만 등록되며, 같은 메뉴에서 해제하면 등록한 것만 지웁니다. 폴더를 옮겼다면 다시 등록해야 합니다.
 
-기억하는 것은 소리 크기와 마지막 영상의 폴더, 새 버전을 확인한 날뿐입니다. 같은 폴더의 `설정.txt` 에 적히고, 지우면 처음 상태로 돌아갑니다.
+기억하는 것은 소리 크기와 음소거, 마지막 영상의 폴더, 새 버전을 확인한 날뿐입니다. 같은 폴더의 `설정.txt` 에 적히고, 지우면 처음 상태로 돌아갑니다.
 
 ## 정보와 새 버전
 
@@ -35,7 +35,7 @@
 
 ## 백신이 경고할 때
 
-1.0.1 판의 파일을 여러 백신으로 검사하는 [VirusTotal](https://www.virustotal.com)에 올린 결과입니다(2026년 12월 29일 확인).
+1.0.2 판의 파일을 여러 백신으로 검사하는 [VirusTotal](https://www.virustotal.com)에 올린 결과입니다(2026년 12월 30일 확인).
 
 `SimplePlayer.exe`는 백신 70곳 가운데 **69곳이 정상으로 판단했고, Microsoft 한 곳만 경고했습니다.**
 
@@ -49,7 +49,7 @@
 - 소스 코드를 모두 공개하니 무엇을 하는 프로그램인지 누구나 확인할 수 있습니다.
 - 이 저장소의 Releases 와 연장통(= 툴박스)에서 받은 파일에만 해당하는 말입니다. 다른 곳에서 받았다면 지우고 다시 받으세요. 백신은 끄지 마세요.
 
-**Antivirus warnings** — Results for version 1.0.1 on [VirusTotal](https://www.virustotal.com), checked on December 29, 2026. `SimplePlayer.exe`: **69 of 70 engines found nothing. Only Microsoft gave a warning.** No engine gave a warning about the other files. **Such a warning is a false alarm.** The program contains no virus and nothing that steals your information. **Microsoft** reported `Trojan:Win32/Wacatac.B!ml`. The `ml` stands for machine learning. It means the result is a guess based on what the file looks like. Microsoft Defender in Windows 11 found nothing when I scanned the file with it. Even so, Windows may block the download on some computers. It is a new program by one person, so few people have downloaded it, and it has no paid digital signature to prove who made it. Engines that rely on guesses often suspect such files. All of the source code is public, so anyone can check what the program does. This applies only to files from this repository's Releases page or the Toolbox (= Yeonjangtong) site. Please keep your antivirus on.
+**Antivirus warnings** — Results for version 1.0.2 on [VirusTotal](https://www.virustotal.com), checked on December 30, 2026. `SimplePlayer.exe`: **69 of 70 engines found nothing. Only Microsoft gave a warning.** No engine gave a warning about the other files. **Such a warning is a false alarm.** The program contains no virus and nothing that steals your information. **Microsoft** reported `Trojan:Win32/Wacatac.B!ml`. The `ml` stands for machine learning. It means the result is a guess based on what the file looks like. Microsoft Defender in Windows 11 found nothing when I scanned the file with it. Even so, Windows may block the download on some computers. It is a new program by one person, so few people have downloaded it, and it has no paid digital signature to prove who made it. Engines that rely on guesses often suspect such files. All of the source code is public, so anyone can check what the program does. This applies only to files from this repository's Releases page or the Toolbox (= Yeonjangtong) site. Please keep your antivirus on.
 
 ## 직접 만들기
 

@@ -103,6 +103,8 @@ def mouse():
     w.msg(0x201, w.snd(60), wp=1); w.msg(0x200, w.snd(-300), wp=1); w.msg(0x202, w.snd(-300)); time.sleep(.6); check('막대 밖까지 끌면 0', w.volume() == 0); w.click(w.snd(98)); time.sleep(.6); check('소리 80 저장', '소리=80' in SET.read_text('utf-8'), w.volume())
     w.click(w.at(19.2)); time.sleep(1.8); a = w.second(); w.shot('끝'); w.key(0x20); time.sleep(.5); check('끝에서 스페이스로 처음부터', a in (19, 20) and w.second() in (0, 1), a, w.second()); w.click(w.at(19.2)); time.sleep(1.6); w.click(w.at(5.2)); time.sleep(1.5); check('끝난 뒤 되돌리면 재생', w.second() in (6, 7), w.second())
     w.wheel(-1); check('바퀴 뒤 곧바로 닫음', w.close() == 0 and '소리=75' in SET.read_text('utf-8')); w = Win(); time.sleep(.6); check('다시 켜면 소리 75', w.volume() in (74, 75, 76), w.volume()); w.close()
+    w = Win(film('mp4')); time.sleep(1); w.click(w.snd(17)); check('음소거하고 곧바로 닫음', w.close() == 0 and '음소거=켬' in SET.read_text('utf-8') and '소리=75' in SET.read_text('utf-8')); w = Win(film('mp4')); time.sleep(1); check('다시 켜도 음소거', w.volume() == 0, w.volume()); w.shot('음소거로 다시 켬')
+    w.click(w.snd(17)); time.sleep(.5); check('풀면 앞의 크기', w.volume() in (74, 75, 76) and '음소거=끔' in SET.read_text('utf-8'), w.volume()); w.close()
 def full():
     w = Win(film('mp4')); wait(lambda: w.second() is not None, 4); a = w.area(); x, y = a[2] // 2, a[3] // 3
     w.msg(0x203, x, y, 1); time.sleep(.6); b = w.area(); check('두 번 눌러 전체 화면', (b[2], b[3]) == (u.GetSystemMetrics(0), u.GetSystemMetrics(1)), b); check('재생바가 잠깐 보임', w.bar_seen()); c0 = cursor(); time.sleep(2.3); moved = cursor() != c0; check('2초 뒤 숨음', not w.bar_seen(), '(진짜 커서가 움직여 다시 해야 함)' if moved else ''); w.shot('전체 화면(숨음)')

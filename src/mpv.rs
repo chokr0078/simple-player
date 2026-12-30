@@ -42,7 +42,7 @@ pub struct Mpv {
 
 impl Mpv {
     /// 새 일이 생길 때마다 `wake(owner)` 를 부른다(엔진의 다른 실행 흐름에서).
-    pub fn open(video: HWND, owner: HWND, wake: unsafe extern "C" fn(*mut c_void), volume: f64) -> Result<Mpv, &'static str> {
+    pub fn open(video: HWND, owner: HWND, wake: unsafe extern "C" fn(*mut c_void), volume: f64, muted: bool) -> Result<Mpv, &'static str> {
         unsafe {
             let dll = std::env::current_exe().unwrap_or_default().with_file_name("libmpv-2.dll");
             // 딸린 DLL 은 이 폴더와 윈도 폴더에서만 찾는다.
@@ -74,6 +74,7 @@ impl Mpv {
             };
             option("wid", &(video as isize).to_string());
             option("volume", &format!("{volume:.0}"));
+            option("mute", if muted { "yes" } else { "no" });
             for (k, v) in [
                 // 설정 파일·화면 단추·확장·기록을 모두 끈다.
                 ("config", "no"), ("osc", "no"), ("load-scripts", "no"), ("ytdl", "no"), ("osd-level", "0"),
